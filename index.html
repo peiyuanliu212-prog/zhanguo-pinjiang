@@ -762,16 +762,17 @@ const ROUTE_WEIGHTS = {
 const TIER_MOD = { SSS:22, SS:18, S:14, A:8, B:2, C:-4, D:-8 };  /* v5.14：SS/SSS 仅巅峰形态用（时期卡），基础抽池仍 S–D 五档 */
 /* 绝活（擅长项）按档分级：加成/保底/封顶三件套，保证 S 绝活与 B 擅长拉开身位 */
 const SPECIAL_MOD = { SSS:14, SS:12, S:10, A:8, B:5, C:3, D:0 };
-const SPECIAL_FLOOR = { SSS:98, SS:97, S:96, A:90, B:83, C:76, D:0 };
+const SPECIAL_FLOOR = { SSS:98, SS:97, S:96, A:90, B:83, C:76, D:60 };  /* ZG-FIX-006：D 档绝活下限补正 */
 const SPECIAL_CAP = { SSS:99, SS:99, S:99, A:96, B:90, C:84, D:78 };  /* 2026-10-30 总指挥定：A 级绝活上限 99→96，与 S 级 99 拉开档差；v5.14 巅峰档封顶 99 不破顶 */
-const SPECIAL_OVERRIDE = {};  /* 战国拼将：无人物特例覆盖 */  /* BK-024 同步：许褚/甘宁/魏延为 C 档，绝活武勇按历史地位定格，不被档位带压碎 */  /* 定版基准：华雄 C 档绝活武勇 91，不动 */
+const SPECIAL_OVERRIDE = { '王蠋': 76, '养由基': 76, '甘茂': 75, '郭开': 72, '楚怀王': 70 };  /* ZG-FIX-006：D 档招牌绝活定格 */  /* 战国拼将：无人物特例覆盖 */  /* BK-024 同步：许褚/甘宁/魏延为 C 档，绝活武勇按历史地位定格，不被档位带压碎 */  /* 定版基准：华雄 C 档绝活武勇 91，不动 */
 
 /* 稀有度：90 人金字塔 S8·A13·B19·C23·D27（v5.14 校准后分布见任务书）；权重 S1/A3/B6/C10/D15 */
 const RARITY_LABEL = { SSS:'SSS 级', SS:'SS 级', S:'S 级', A:'A 级', B:'B 级', C:'C 级', D:'D 级' };
 const TIER_WEIGHT = { S:1, A:3, B:6, C:10, D:15 };
 
 /* 人物数值生成：模板 + 档位修正；绝活再过加成/保底/封顶（特例白名单最后覆盖），钳 40–99 */
-const PERSON_MOD = {"专诸": {"might": 2, "physique": 1}, "乐毅": {"charisma": 1, "politics": 1, "tactics": 2}, "乐羊": {"nerve": 2, "tactics": 1}, "伍子胥": {"might": 1, "nerve": 3, "tactics": 1}, "信陵君": {"command": 2, "intellect": 1, "nerve": 2}, "公孙衍": {"charisma": 1, "politics": 1}, "养由基": {"might": 1, "nerve": 1}, "剧辛": {"cavalry": 1, "tactics": -1}, "匡章": {"cavalry": 2, "tactics": 1}, "司马尚": {"physique": 1, "tactics": 1}, "司马错": {"intellect": 2, "politics": 1}, "吕不韦": {"intellect": 1, "literature": 2, "politics": 3}, "吴起": {"nerve": 1, "politics": 2, "tactics": 3}, "商鞅": {"charisma": -2, "intellect": 1, "nerve": 3}, "墨子": {"literature": 1, "physique": 2, "politics": 1}, "太子丹": {"charisma": 1, "politics": -1}, "嬴政": {"charisma": 1, "command": 2, "nerve": 3}, "孙叔敖": {"intellect": 1, "literature": 1}, "孙武": {"command": 3, "intellect": 2}, "孙膑": {"command": 1, "insight": 2, "intellect": 3}, "孟尝君": {"literature": 2, "nerve": 1, "politics": 1}, "宋玉": {"charisma": 1, "intellect": 1}, "宣太后": {"intellect": 2, "nerve": 1, "politics": 2}, "尉缭": {"insight": 2, "intellect": 1}, "屈匄": {"cavalry": 4, "tactics": -3}, "屈原": {"charisma": 2, "nerve": 1, "politics": -1}, "平原君": {"literature": 1, "politics": 2}, "庄蹻": {"cavalry": 1, "nerve": 2}, "庞涓": {"command": 2, "intellect": -1, "nerve": 1}, "庞煖": {"cavalry": 1, "tactics": 2}, "廉颇": {"might": 1, "nerve": 2, "physique": 3}, "张仪": {"charisma": 3, "politics": 1}, "惠施": {"insight": 1, "intellect": 2}, "成得臣": {"intellect": -1, "nerve": 1, "tactics": 1}, "文种": {"intellect": 2, "nerve": -1}, "春申君": {"literature": 1, "politics": 2}, "昭阳": {"politics": 1, "tactics": -2}, "晏婴": {"charisma": 1, "intellect": 3}, "李园": {"charisma": -1, "intellect": 1}, "李左车": {"insight": 1, "intellect": 2}, "李斯": {"intellect": 2, "politics": 3, "insight": 1}, "李牧": {"cavalry": 2, "command": 3, "nerve": -1}, "楚庄王": {"command": 2, "nerve": 2, "politics": 1}, "楚怀王": {"charisma": 1, "insight": -2, "intellect": -2}, "楚考烈王": {"charisma": 2, "command": -1}, "樊於期": {"might": 1, "physique": 2}, "樗里疾": {"intellect": 2, "politics": 1}, "毛遂": {"literature": 1, "nerve": 2}, "淳于髡": {"charisma": 2, "intellect": 1}, "燕昭王": {"nerve": 1, "politics": 2}, "王翦": {"command": 3, "nerve": 3, "politics": 1}, "王蠋": {"charisma": 1, "literature": 1}, "王贲": {"command": 2, "might": 2}, "甘茂": {"intellect": 1, "tactics": 1}, "田单": {"command": 2, "intellect": 2, "nerve": 2}, "田忌": {"archery": 1, "command": 1}, "申包胥": {"charisma": 1, "literature": 1}, "白起": {"might": 1, "nerve": 3, "tactics": 2}, "秦开": {"command": 1, "tactics": 1}, "管仲": {"intellect": 3, "literature": 1}, "聂政": {"might": 3, "physique": 2}, "苏秦": {"intellect": 2, "literature": 1, "nerve": 2}, "范蠡": {"insight": 3, "politics": 2}, "范雎": {"charisma": 2, "insight": 1, "politics": 2}, "荆轲": {"charisma": 2, "might": 2, "physique": 1}, "蒙恬": {"cavalry": 2, "literature": 1, "tactics": 1}, "蒙骜": {"command": 1, "physique": 2}, "蔺相如": {"intellect": 2, "nerve": 3, "insight": 1}, "虞卿": {"charisma": 2, "politics": 1, "tactics": 1}, "要离": {"might": 1, "physique": -1}, "触龙": {"charisma": 2, "literature": 4, "tactics": 3}, "豫让": {"charisma": -1, "might": 2, "physique": 1}, "赵奢": {"command": 2, "nerve": -1}, "赵括": {"intellect": 2, "literature": 1, "nerve": -2}, "赵武灵王": {"archery": 2, "command": 2, "nerve": 1}, "邹忌": {"charisma": 1, "literature": 2}, "郭开": {"charisma": 1, "intellect": -1, "nerve": -2}, "郭隗": {"charisma": 1, "politics": 1}, "韩非": {"charisma": -2, "intellect": 3, "politics": 2}, "项燕": {"nerve": 2, "physique": 1, "tactics": 2}, "高渐离": {"charisma": 1, "literature": 2}, "鬼谷子": {"intellect": 3, "tactics": 1}, "魏冉": {"command": 2, "nerve": 1}, "魏惠王": {"charisma": 1, "command": -1}, "鲁仲连": {"charisma": 2, "nerve": 2}, "鲁班": {"intellect": 2, "literature": -1}, "鲍叔牙": {"charisma": 2, "politics": 1}, "齐威王": {"command": 1, "intellect": 2}, "齐桓公": {"command": 3, "politics": 2}, "齐湣王": {"command": 1, "intellect": -2, "nerve": 1}}; /* ZG-DATA-001 逐人微调：源 art-batch1/personmod.json，复算见 art-batch1/数值复算.md */
+const PERSON_MOD = {"专诸": {"might": 2, "physique": 1}, "乐毅": {"charisma": 1, "politics": 1, "tactics": 2}, "乐羊": {"nerve": 2, "tactics": 1}, "伍子胥": {"might": 1, "nerve": 3, "tactics": 1}, "信陵君": {"command": 2, "intellect": 1, "nerve": 2}, "公孙衍": {"charisma": 1, "politics": 1}, "养由基": {"might": 1, "nerve": 1}, "剧辛": {"cavalry": 1, "tactics": -1}, "匡章": {"cavalry": 2, "tactics": 1}, "司马尚": {"physique": 1, "tactics": 1}, "司马错": {"intellect": 2, "politics": 1}, "吕不韦": {"intellect": 1, "literature": 2, "politics": 3}, "吴起": {"nerve": 1, "politics": 2, "tactics": 3}, "商鞅": {"charisma": -2, "intellect": 1, "nerve": 3}, "墨子": {"literature": 1, "physique": 2, "politics": 1}, "太子丹": {"charisma": 1, "politics": -1}, "嬴政": {"charisma": 1, "command": 2, "nerve": 3}, "孙叔敖": {"intellect": 1, "literature": 1}, "孙武": {"command": 3, "intellect": 2}, "孙膑": {"command": 1, "insight": 2, "intellect": 3}, "孟尝君": {"literature": 2, "nerve": 1, "politics": 1}, "宋玉": {"charisma": 1, "intellect": 1}, "宣太后": {"intellect": 2, "nerve": 1, "politics": 2}, "尉缭": {"insight": 2, "intellect": 1}, "屈匄": {"cavalry": 4, "tactics": -3}, "屈原": {"charisma": 2, "nerve": 1, "politics": -1}, "平原君": {"literature": 1, "politics": 2}, "庄蹻": {"cavalry": 1, "nerve": 2}, "庞涓": {"command": 2, "intellect": -1, "nerve": 1}, "庞煖": {"cavalry": 1, "tactics": 2}, "廉颇": {"might": 1, "nerve": 2, "physique": 3}, "张仪": {"charisma": 3, "politics": 1}, "惠施": {"insight": 1, "intellect": 2}, "成得臣": {"intellect": -1, "nerve": 1, "tactics": 1}, "文种": {"intellect": 2, "nerve": -1}, "春申君": {"literature": 1, "politics": -4}, "昭阳": {"politics": 1, "tactics": -2}, "晏婴": {"charisma": 1, "intellect": 3}, "李园": {"charisma": -1, "intellect": 1}, "李左车": {"insight": 1, "intellect": 2}, "李斯": {"intellect": 2, "politics": 3, "insight": 1}, "李牧": {"cavalry": 2, "command": 3, "nerve": -1}, "楚庄王": {"command": 2, "nerve": 2, "politics": 1}, "楚怀王": {"charisma": 1, "insight": -2, "intellect": -2}, "楚考烈王": {"charisma": 2, "command": -1}, "樊於期": {"might": 1, "physique": 2}, "樗里疾": {"intellect": 2, "politics": 1}, "毛遂": {"literature": 1, "nerve": 2}, "淳于髡": {"charisma": 2, "intellect": 1}, "燕昭王": {"nerve": 1, "politics": 2}, "王翦": {"command": 3, "nerve": 3, "politics": 1}, "王蠋": {"charisma": 1, "literature": 1}, "王贲": {"command": 2, "might": 2}, "甘茂": {"intellect": 1, "tactics": 1}, "田单": {"command": 2, "intellect": 2, "nerve": -2}, "田忌": {"archery": 1, "command": 1}, "申包胥": {"charisma": 1, "literature": 1}, "白起": {"might": 1, "nerve": 3, "tactics": 2}, "秦开": {"command": 1, "tactics": 1}, "管仲": {"intellect": 3, "literature": 1}, "聂政": {"might": 3, "physique": 2}, "苏秦": {"intellect": 2, "literature": 1, "nerve": 2}, "范蠡": {"insight": 3, "politics": 2}, "范雎": {"charisma": 2, "insight": 1, "politics": 2}, "荆轲": {"charisma": 2, "might": 2, "physique": 1}, "蒙恬": {"cavalry": 2, "literature": 1, "tactics": 1}, "蒙骜": {"command": 1, "physique": 2}, "蔺相如": {"intellect": 2, "nerve": 3, "insight": 1}, "虞卿": {"charisma": 2, "politics": 1, "tactics": 1}, "要离": {"might": 1, "physique": -1}, "触龙": {"charisma": 2, "literature": 4, "tactics": 3}, "豫让": {"charisma": -1, "might": 2, "physique": 1}, "赵奢": {"command": 2, "nerve": -1}, "赵括": {"intellect": 2, "literature": 1, "nerve": -2}, "赵武灵王": {"archery": 2, "command": 2, "nerve": 1}, "邹忌": {"charisma": 1, "literature": 2}, "郭开": {"charisma": 1, "intellect": -1, "nerve": -2}, "郭隗": {"charisma": 1, "politics": 1}, "韩非": {"charisma": -2, "intellect": 3, "politics": 2}, "项燕": {"nerve": 2, "physique": 1, "tactics": 2}, "高渐离": {"charisma": 1, "literature": 2}, "鬼谷子": {"intellect": 3, "tactics": 1}, "魏冉": {"command": 2, "nerve": 1}, "魏惠王": {"charisma": 1, "command": -1}, "鲁仲连": {"charisma": 2, "nerve": 2}, "鲁班": {"intellect": 2, "literature": -1}, "鲍叔牙": {"charisma": 2, "politics": 1}, "齐威王": {"command": 1, "intellect": 2}, "齐桓公": {"command": 3, "politics": 2}, "齐湣王": {"command": 1, "intellect": -2, "nerve": 1}}; /* ZG-DATA-001 逐人微调：源 art-batch1/personmod.json，复算见 art-batch1/数值复算.md */
+const PERSON_OVERRIDE = { '荆轲': { might: 89 }, '宣太后': { politics: 85 }, '赵括': { tactics: 79 } };  /* ZG-FIX-007/008/009：逐人绝对定格，genPlayerAttr 末端生效 */
 function genPlayerAttr(route, tier, special, name) {
   const tpl = ROUTE_TEMPLATES[route];
   const out = {};
@@ -787,6 +788,8 @@ function genPlayerAttr(route, tier, special, name) {
   }
   const __pm = PERSON_MOD[name];
   if (__pm) for (const __k of ATTR_KEYS) { if (__k !== special && __pm[__k]) out[__k] = Math.max(40, Math.min(99, out[__k] + __pm[__k])); }
+  const __po = PERSON_OVERRIDE[name];
+  if (__po) for (const __k of Object.keys(__po)) out[__k] = Math.max(40, Math.min(99, __po[__k]));
   return out;
 }
 
@@ -882,7 +885,7 @@ const FACTIONS = [
   { name:'燕韩魏地', people:[ /* S2 A2 B3 C6 D2 */
     { name:'乐毅', route:'统帅', tier:'S', special:'command', peak:{ tier:'SS', label:'下齐七十城', era:'济西 · 连下七十余城' } },
     { name:'信陵君', route:'厚德', tier:'S', special:'charisma', peak:{ tier:'SS', label:'窃符救赵', era:'邯郸 · 窃符夺军' } },
-    { name:'荆轲', route:'骁将', tier:'A', special:'nerve', peak:{ tier:'SS', label:'图穷匕见', era:'咸阳殿 · 图穷匕见' } },
+    { name:'荆轲', route:'骁将', tier:'A', special:'nerve', peak:{ tier:'S', label:'图穷匕见', era:'咸阳殿 · 图穷匕见' } },
     { name:'韩非', route:'奇谋', tier:'A', special:'literature' },
     { name:'燕昭王', route:'厚德', tier:'B', special:'charisma' },
     { name:'庞涓', route:'统帅', tier:'B', special:'tactics' },
@@ -987,7 +990,7 @@ const CHAPTERS = [
       fixed:{ effects:{ network:1 }, tier:'僵持', bio:'你把赵使送回了邯郸。城里的人说：齐国的兵还没到，你的信先到了。' } }
   ]},
   { n:6, name:'马陵·减灶诱敌', brief:'魏军又攻韩了。孙膑的灶，一天比一天少：十万、五万、三万。庞涓在马上大笑：齐军怯战，逃兵过半——他不知道，马陵道的树上，已经刻好了十三个字。', options:[
-    { label:'A', text:'万弩手伏于道旁', kind:'亲为', check:'archery', axis:'shen', axisVal:1,
+    { label:'A', text:'万弩手伏于道旁', kind:'亲为', check:'tactics', axis:'shen', axisVal:1,
       win:{ effects:{ merit:60, fame:2 }, tier:'胜', bio:'火光起处，万箭齐发。庞涓在树下读完那行字，拔剑时手都在抖。' },
       lose:{ effects:{ health:-8 }, tier:'僵持', bio:'你伏了一夜，露水湿透了甲。等人的箭，最怕提前松弦。' } },
     { label:'B', text:'领队佯败减灶', kind:'谋划', check:'command', axis:'shen', axisVal:1,
@@ -2291,7 +2294,7 @@ function fateRateDelta(key) {
 }
 
 function successRate(checkKey) {
-  return clamp(Math.round(35 + (S.attrs[checkKey] - 60) * 0.8 - S.deBuPei * 3) + fateRateDelta(checkKey), 10, 90);
+  return clamp(Math.round(35 + (S.attrs[checkKey] - 60) * 0.8 - S.deBuPei * 3 - Math.max(0, (S.ch || 1) - 1) * 0.7) + fateRateDelta(checkKey), 10, 90);  /* ZG-FIX-010：温和章节项 */
 }
 
 /* ---------- 后果结算（任务书 §4.4） ---------- */
@@ -3816,7 +3819,15 @@ function flushDeferredSaves() {
   if (__dsgTimer) { clearTimeout(__dsgTimer); __dsgTimer = 0; saveGame(__dsgPhase); }
   flushCollection();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) flushDeferredSaves(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { flushDeferredSaves(); return; }
+  /* ZG-FIX-003：回前台对账——回执在后台落定的凭余额差量补发，顺带释放按钮态 */
+  if (!adBusy) settlePendingAd().then(st => {
+    let any = false;
+    for (const gp of (st && st.granted) || []) { const m = applyPendingAdGrant(gp, gp.type === 'jinnang' || gp.type === 'rewind'); if (m) { any = true; if (window.__curScreen === 'chapter') chAdToast(m); else adToast(m); } }
+    if (any) syncAllAdBtns();
+  }).catch(() => {});
+});
 window.addEventListener('pagehide', flushDeferredSaves);
 function saveGame(phase) {
   if (__restoring) return;
@@ -4723,7 +4734,8 @@ function vataskReady() {
 }
 async function playRewardAd(kind, snap) {
   /* v5.14.1：不预锁——以 SDK 返回为准，仅平台以 reason=UNAVAILABLE 明拒才置 adRewardDone 锁按钮 */
-  if (adBusy || !vataskReady()) return false;
+  if (adBusy) return false;
+  if (!vataskReady()) { lastAdMsg = '当前环境不支持广告'; return false; }  /* ZG-FIX-004：残桥给明确反馈 */
   flushDeferredSaves();  /* v5.17：拉起广告前先刷盘延迟中的存档/收藏 */
   /* v5.22（死锁改造，取代 v5.21 M4 的「未落定即阻止」）：已有未落定 PENDING 时先逐条核对——已落定的先补发；
      仍未落定的只许短暂拦截：拦截条件＝该条年龄 ≤3 分钟且本次核对后 checks ≤2（restore 时的自动核对占 1 次）；
@@ -4761,16 +4773,22 @@ async function playRewardAd(kind, snap) {
   writePendingQueue(items2, floor2);
   saveGame(window.__curScreen === 'chapter' ? 'chapter' : 'draft');
   adBusy = true; lastAdMsg = ''; syncAllAdBtns();
-  let ok = false, receipt = 'none';  /* receipt：ok＝明确获奖回执；denied＝平台明确回执未获奖；none＝抛错/无回执 */
+  let ok = false, receipt = 'none', adUnavailable = false;  /* receipt：ok＝明确获奖回执；denied＝平台明确回执未获奖；none＝抛错/无回执 */
   try {
-    const res = await window.ColorboxAI.vatask.completeRewardVideo();
+    const res = await Promise.race([window.ColorboxAI.vatask.completeRewardVideo(), new Promise(r => setTimeout(() => r({ __adTimeout: true }), window.__adTimeoutMs || 90000))]);  /* ZG-FIX-003：永不落定超时放行 */
     if (res && res.code === 200 && res.data && res.data.rewarded) { ok = true; receipt = 'ok'; }
-    else if (res && res.data && res.data.reason === 'UNAVAILABLE') { receipt = 'denied'; adRewardDone = true; lastAdMsg = (res && res.message) || '未获得奖励'; }  /* 平台明示任务已完成/不可用才锁定 */
+    else if (res && res.__adTimeout) { lastAdMsg = '广告回执超时，奖励将自动核对补发'; }  /* ZG-FIX-003：超时无回执，PENDING 保留 */
+    else if (res && res.data && res.data.reason === 'UNAVAILABLE') { receipt = 'denied'; adUnavailable = true; lastAdMsg = (res && res.message) || '未获得奖励'; }  /* ZG-FIX-005：先待判，刷新状态后定锁 */  /* 平台明示任务已完成/不可用才锁定 */
     else if (res && res.code === 200 && res.data) { receipt = 'denied'; lastAdMsg = (res && res.message) || '未获得奖励'; }
     else lastAdMsg = (res && res.message) || '广告回执异常，奖励将自动核对补发';
   } catch (e) { lastAdMsg = '广告回执异常，奖励将自动核对补发'; }
   adBusy = false;
   await refreshAdState();
+  if (adUnavailable) {  /* ZG-FIX-005：UNAVAILABLE 逐次定性，不许一次响应锁全场 */
+    if (adTaskCompleted) { adRewardDone = true; lastAdMsg = '广告奖励已领完'; }
+    else lastAdMsg = '广告任务暂不可用，请稍后再试';
+    syncAllAdBtns();
+  }
   /* v5.22（H2 沿用＋队列化）：仅在平台给出明确回执（获奖或明确未获奖）时才删本条 PENDING（按 token 精确删，不动队列其他条目）；
      抛错/无回执时保留本条，交 restoreGame/settlePendingAd 凭余额差量核对补发，不再无条件删除。
      获奖时同步抬升消费水位 floor＝本条 base+1：这支增量已被本条凭回执领走，防队列里的旧待核误领双发 */
