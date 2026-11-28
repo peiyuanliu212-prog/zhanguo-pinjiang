@@ -3441,7 +3441,7 @@ $('btn-daily').onclick = () => {
 };
 $('btn-seed-go').onclick = () => {
   const v = seedFromCode($('seed-input').value);
-  if (v === null) { showGameToast('种子码不对，检查一下（LS 开头）'); return; }
+  if (v === null) { showGameToast('种子码不对，检查一下（ZG 开头）')  /* ZG-FIX-014 */; return; }
   __pendingRun = { mode: 'custom', seed: v };
   __selScheme = null;
   renderSetup(); showScreen('setup');
@@ -3599,6 +3599,7 @@ function importSaveCode() {
   }
   __importArm = false;
   codeKeys().forEach(k => { if (typeof obj.keys[k] === 'string') { try { localStorage.setItem(k, obj.keys[k]); } catch (e) {} } });
+  try { if (typeof obj.keys[COLLECTION_KEY] === 'string') { const __ic = JSON.parse(obj.keys[COLLECTION_KEY]); __colCache = (__ic && typeof __ic === 'object') ? Object.assign({ endings:{}, people:{}, ach:{}, fates:{}, locks:0, runs:0, bondsSeen:{}, bondStories:{} }, __ic) : null; if (__colTimer) { clearTimeout(__colTimer); __colTimer = 0; } } } catch (e) { __colCache = null; }  /* ZG-FIX-012：导入后同步收集缓存，防 pagehide 回冲 */
   try { cloudPush(RECORDS_KEY, localStorage.getItem(RECORDS_KEY) || '[]'); cloudPush(COLLECTION_KEY, localStorage.getItem(COLLECTION_KEY) || '{}'); if (typeof obj.keys[MERIT_KEY] === 'string') cloudPush(MERIT_KEY, obj.keys[MERIT_KEY]); if (typeof obj.keys[DAILY_KEY] === 'string') cloudPush(DAILY_KEY, obj.keys[DAILY_KEY]); } catch (e) {}  /* v5.19.1：导入的金/每日也同步云端备份 */
   try { sessionStorage.setItem('ls_imported', '1'); } catch (e) {}
   location.reload();
@@ -3734,6 +3735,7 @@ $('btn-code-export').onclick = () => { const ta = $('save-code'); ta.value = exp
   function buildSavePayload() { const keys = {}; codeKeys().forEach(k => { const v = localStorage.getItem(k); if (v !== null) keys[k] = v; }); return JSON.stringify({ v: 1, app: 'zhanguo', ts: Date.now(), keys }); }
   function applySaveObj(obj) {
     codeKeys().forEach(k => { if (typeof obj.keys[k] === 'string') { try { localStorage.setItem(k, obj.keys[k]); } catch (e) {} } });
+  try { if (typeof obj.keys[COLLECTION_KEY] === 'string') { const __ic = JSON.parse(obj.keys[COLLECTION_KEY]); __colCache = (__ic && typeof __ic === 'object') ? Object.assign({ endings:{}, people:{}, ach:{}, fates:{}, locks:0, runs:0, bondsSeen:{}, bondStories:{} }, __ic) : null; if (__colTimer) { clearTimeout(__colTimer); __colTimer = 0; } } } catch (e) { __colCache = null; }  /* ZG-FIX-012：导入后同步收集缓存，防 pagehide 回冲 */
     try { cloudPush(RECORDS_KEY, localStorage.getItem(RECORDS_KEY) || '[]'); cloudPush(COLLECTION_KEY, localStorage.getItem(COLLECTION_KEY) || '{}'); if (typeof obj.keys[MERIT_KEY] === 'string') cloudPush(MERIT_KEY, obj.keys[MERIT_KEY]); if (typeof obj.keys[DAILY_KEY] === 'string') cloudPush(DAILY_KEY, obj.keys[DAILY_KEY]); } catch (e) {}
     try { sessionStorage.setItem('ls_imported', '1'); } catch (e) {}
     location.reload();
@@ -4336,14 +4338,14 @@ function mergeRecords(local, remote) {
   return [...byTs.values()].sort((a, b) => (b.score - a.score) || (a.ts - b.ts)).slice(0, 100);
 }
 function mergeCollection(local, remote) {
-  const out = { endings: {}, people: {}, ach: {}, fates: {}, locks: 0, runs: 0 };
+  const out = { endings: {}, people: {}, ach: {}, fates: {}, locks: 0, runs: 0, bondsSeen: {}, bondStories: {}, ck: {} };  /* ZG-FIX-015：字段集与本地收集对齐 */
   for (const src of [remote || {}, local || {}]) {
     for (const [id, v] of Object.entries(src.endings || {})) {
       const cur = out.endings[id];
       if (!cur) out.endings[id] = { ts: v.ts, score: v.score };
       else if ((v.score || 0) > (cur.score || 0)) out.endings[id] = { ts: cur.ts || v.ts, score: v.score };
     }
-    for (const k of ['people', 'ach', 'fates']) {
+    for (const k of ['people', 'ach', 'fates', 'bondsSeen', 'bondStories', 'ck']) {  /* ZG-FIX-015 */
       for (const [id, ts] of Object.entries(src[k] || {})) {
         if (!out[k][id] || ts < out[k][id]) out[k][id] = ts;
       }
@@ -4673,7 +4675,7 @@ function renderGallery() {
       const has = !!c.people[p.name];
       if (has) got++;
       return `<button class="gal-cell" data-gal-person="${p.name}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid ${has ? 'rgba(160,124,32,.55)' : 'rgba(120,96,40,.25)'};border-radius:10px;background:${has ? '#fffdf4' : 'transparent'};cursor:pointer;">
-        <span style="${has ? '' : 'filter:grayscale(1);opacity:.4;'}">${avatarLazyHTML(p.name)}</span>
+        <span style="display:block;width:100%;${has ? '' : 'filter:grayscale(1);opacity:.4;'}">${avatarLazyHTML(p.name)}</span>
         <span style="font-size:12px;${has ? 'font-weight:700;' : 'opacity:.55;'}">${p.name}</span>
         <span style="font-size:10px;color:#a07c20;">${p.tier} 级</span></button>`;
     }).join('');
@@ -4778,7 +4780,7 @@ async function playRewardAd(kind, snap) {
     const res = await Promise.race([window.ColorboxAI.vatask.completeRewardVideo(), new Promise(r => setTimeout(() => r({ __adTimeout: true }), window.__adTimeoutMs || 90000))]);  /* ZG-FIX-003：永不落定超时放行 */
     if (res && res.code === 200 && res.data && res.data.rewarded) { ok = true; receipt = 'ok'; }
     else if (res && res.__adTimeout) { lastAdMsg = '广告回执超时，奖励将自动核对补发'; }  /* ZG-FIX-003：超时无回执，PENDING 保留 */
-    else if (res && res.data && res.data.reason === 'UNAVAILABLE') { receipt = 'denied'; adUnavailable = true; lastAdMsg = (res && res.message) || '未获得奖励'; }  /* ZG-FIX-005：先待判，刷新状态后定锁 */  /* 平台明示任务已完成/不可用才锁定 */
+    else if (res && res.data && res.data.reason === 'UNAVAILABLE') { receipt = 'denied'; adUnavailable = true; lastAdMsg = (res && res.message) || '未获得奖励'; }  /* ZG-FIX-005：先待判，刷新状态后定锁 */  /* SJ-ADFIX-005：先待判，刷新状态后定锁 */  /* 平台明示任务已完成/不可用才锁定 */
     else if (res && res.code === 200 && res.data) { receipt = 'denied'; lastAdMsg = (res && res.message) || '未获得奖励'; }
     else lastAdMsg = (res && res.message) || '广告回执异常，奖励将自动核对补发';
   } catch (e) { lastAdMsg = '广告回执异常，奖励将自动核对补发'; }
